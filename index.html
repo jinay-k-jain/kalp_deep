@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;"
+  />
+  <title>Pure Silver Savings & Booking | शुद्ध चांदी बचत</title>
+  <meta name="description" content="Check today's live silver rate and book pure silver easily via WhatsApp. Monthly savings plan or one-time purchase." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            silver: {
+              100: '#F1F5F9',
+              200: '#E2E8F0',
+              300: '#CBD5E1',
+              400: '#94A3B8',
+            },
+            gold: {
+              500: '#C59B27',
+              600: '#A67C00',
+              100: '#FEF9E7',
+            },
+            whatsapp: {
+              500: '#16A34A',
+              600: '#15803D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Remove number input spinners for cleaner mobile UX */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .silver-shimmer {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #334155 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Optional Top Announcement Banner (shown only when Google Sheet announcement is non-empty) -->
+  <div id="announcement-banner" class="hidden bg-gold-100 border-b border-gold-500/30 px-4 py-2.5 text-center">
+    <p id="announcement-text" class="text-sm sm:text-base font-semibold text-navy-900"></p>
+  </div>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 py-5 sm:py-8">
+
+    <!-- Header / Brand -->
+    <header class="text-center mb-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-silver-100 border border-silver-300 text-xs font-semibold text-navy-800 mb-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>999 Pure Silver • शुद्ध चांदी</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
+        Silver Savings &amp; Booking
+      </h1>
+      <p class="text-sm text-navy-700 mt-1">
+        आसान और सुरक्षित चांदी की बचत
+      </p>
+    </header>
+
+    <!-- Live Silver Rate Card -->
+    <section aria-label="Today's Silver Rate" class="silver-shimmer text-white rounded-2xl p-5 shadow-lg mb-5 relative overflow-hidden">
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Live Rate • Updated Today
+        </span>
+        <span id="rate-loading-pulse" class="hidden text-xs text-silver-300 animate-pulse">
+          Updating...
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 items-end">
+        <div>
+          <p class="text-xs sm:text-sm text-silver-300 font-medium">1 Gram Rate (1 ग्राम)</p>
+          <p class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">
+            ₹<span id="rate-per-gram">95</span>
+          </p>
+        </div>
+        <div class="text-right border-l border-white/15 pl-4">
+          <p class="text-xs sm:text-sm text-silver-300 font-medium">10 Grams (10 ग्राम)</p>
+          <p class="text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">
+            ₹<span id="rate-per-10g">950</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Silver Calculator Card -->
+    <section aria-label="Silver Calculator" class="bg-white rounded-2xl border border-silver-200 shadow-sm p-5 space-y-5">
+
+      <!-- Plan Toggle -->
+      <div>
+        <label class="block text-sm font-bold text-navy-900 mb-2">
+          1. Select Plan / प्लान चुनें
+        </label>
+        <div class="grid grid-cols-2 gap-2 p-1 bg-silver-100 rounded-xl" role="radiogroup" aria-label="Plan Type">
+          <button
+            type="button"
+            id="btn-plan-monthly"
+            data-plan="Monthly"
+            class="plan-btn py-3 px-2 rounded-lg text-sm font-bold transition-all bg-white text-navy-900 shadow-sm border border-silver-200"
+          >
+            Monthly Plan
+            <span class="block text-xs font-medium text-navy-700 mt-0.5">मासिक बचत</span>
+          </button>
+          <button
+            type="button"
+            id="btn-plan-onetime"
+            data-plan="One-Time"
+            class="plan-btn py-3 px-2 rounded-lg text-sm font-bold transition-all text-navy-700 hover:text-navy-900"
+          >
+            One-Time Purchase
+            <span class="block text-xs font-medium text-navy-700 mt-0.5">एकमुश्त खरीद</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Amount Input -->
+      <div>
+        <label for="amount-input" class="block text-sm font-bold text-navy-900 mb-2">
+          2. Enter Amount (₹) / राशि दर्ज करें
+        </label>
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-navy-700">₹</span>
+          <input
+            id="amount-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="10000000"
+            step="1"
+            value="2000"
+            placeholder="2000"
+            class="w-full pl-10 pr-4 py-3.5 text-2xl font-extrabold text-navy-900 bg-silver-100/70 border-2 border-silver-300 rounded-xl focus:outline-none focus:border-navy-900 focus:bg-white transition-colors"
+          />
+        </div>
+
+        <!-- Quick Preset Buttons -->
+        <div class="grid grid-cols-5 gap-1.5 mt-3">
+          <button type="button" data-amount="500" class="preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border border-silver-300 bg-white text-navy-800 hover:bg-silver-100 active:scale-95 transition">₹500</button>
+          <button type="button" data-amount="1000" class="preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border border-silver-300 bg-white text-navy-800 hover:bg-silver-100 active:scale-95 transition">₹1,000</button>
+          <button type="button" data-amount="2000" class="preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-navy-900 bg-navy-900 text-white active:scale-95 transition">₹2,000</button>
+          <button type="button" data-amount="5000" class="preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border border-silver-300 bg-white text-navy-800 hover:bg-silver-100 active:scale-95 transition">₹5,000</button>
+          <button type="button" data-amount="10000" class="preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border border-silver-300 bg-white text-navy-800 hover:bg-silver-100 active:scale-95 transition">₹10,000</button>
+        </div>
+      </div>
+
+      <!-- Calculated Silver Weight Output -->
+      <div class="bg-gold-100/70 border border-gold-500/30 rounded-xl p-4 text-center">
+        <p class="text-xs sm:text-sm font-semibold text-navy-700">
+          You will get / आपको मिलेगी
+        </p>
+        <p class="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-1">
+          <span id="calculated-weight">21.053</span> <span class="text-lg sm:text-xl font-bold text-navy-700">grams</span>
+        </p>
+        <p class="text-xs text-navy-700 mt-1">
+          Calculated at ₹<span id="calc-rate-note">95</span>/gram
+        </p>
+      </div>
+
+      <!-- Optional Customer Details -->
+      <div class="space-y-3 pt-1">
+        <p class="text-sm font-bold text-navy-900">
+          3. Your Details (Optional) / आपका विवरण
+        </p>
+        <div>
+          <label for="customer-name" class="sr-only">Your Name</label>
+          <input
+            id="customer-name"
+            type="text"
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Your Name / आपका नाम (Optional)"
+            class="w-full px-4 py-3 text-base text-navy-900 bg-silver-100/60 border border-silver-300 rounded-xl focus:outline-none focus:border-navy-900 focus:bg-white transition-colors"
+          />
+        </div>
+        <div>
+          <label for="customer-phone" class="sr-only">Phone Number</label>
+          <input
+            id="customer-phone"
+            type="tel"
+            inputmode="numeric"
+            maxlength="15"
+            autocomplete="tel"
+            placeholder="Mobile Number / मोबाइल नंबर (Optional)"
+            class="w-full px-4 py-3 text-base text-navy-900 bg-silver-100/60 border border-silver-300 rounded-xl focus:outline-none focus:border-navy-900 focus:bg-white transition-colors"
+          />
+        </div>
+      </div>
+
+      <!-- Primary WhatsApp CTA -->
+      <button
+        type="button"
+        id="whatsapp-cta"
+        class="w-full py-4 px-5 bg-whatsapp-500 hover:bg-whatsapp-600 active:scale-[0.99] text-white rounded-xl shadow-md flex items-center justify-center gap-3 text-lg font-extrabold transition-all"
+      >
+        <svg class="w-6 h-6 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.219-1.625-1.219-3.109 0-1.484.781-2.203 1.047-2.5.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.609.188.297.813 1.344 1.75 2.172 1.203 1.078 2.219 1.406 2.516 1.563.297.156.469.125.641-.078.188-.203.75-.875.953-1.172.203-.297.406-.25.688-.156.281.094 1.766.828 2.063.984.297.141.5.219.578.344.078.125.078.719-.172 1.422z"/>
+        </svg>
+        <span>Buy Now / Book on WhatsApp</span>
+      </button>
+
+      <p class="text-center text-xs text-navy-700">
+        No payment needed here • बुक करने के लिए WhatsApp पर भेजें
+      </p>
+    </section>
+
+    <!-- Trust Footer -->
+    <footer class="mt-6 text-center text-xs text-navy-700 space-y-1">
+      <p class="font-semibold">100% Transparent Rate • Safe &amp; Simple Booking</p>
+      <p>Rates are updated daily as per market.</p>
+    </footer>
+  </main>
+
+  <!-- Load local config if present (gitignored), then main app -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

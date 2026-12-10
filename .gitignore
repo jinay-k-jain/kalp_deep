@@ -1,0 +1,12 @@
+# Local configuration with real Google Sheet URL & WhatsApp number
+config.js
+
+# Environment files
+.env
+.env.*
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
