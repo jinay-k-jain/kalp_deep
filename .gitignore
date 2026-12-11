@@ -10,3 +10,6 @@ config.js
 Thumbs.db
 .vscode/
 .idea/
+
+# agents
+AGENT.md

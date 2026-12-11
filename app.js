@@ -251,29 +251,13 @@ function updateCalculator() {
 
 function setPlan(plan) {
   state.plan = plan;
-  if (plan === "Monthly") {
-    elBtnMonthly.className =
-      "plan-btn py-3 px-2 rounded-lg text-sm font-bold transition-all bg-white text-navy-900 shadow-sm border border-silver-200";
-    elBtnOneTime.className =
-      "plan-btn py-3 px-2 rounded-lg text-sm font-bold transition-all text-navy-700 hover:text-navy-900";
-  } else {
-    elBtnOneTime.className =
-      "plan-btn py-3 px-2 rounded-lg text-sm font-bold transition-all bg-white text-navy-900 shadow-sm border border-silver-200";
-    elBtnMonthly.className =
-      "plan-btn py-3 px-2 rounded-lg text-sm font-bold transition-all text-navy-700 hover:text-navy-900";
-  }
+  elBtnMonthly.setAttribute("aria-checked", String(plan === "Monthly"));
+  elBtnOneTime.setAttribute("aria-checked", String(plan === "One-Time"));
 }
 
 function highlightPresetButton(selectedAmount) {
   elPresetBtns.forEach((btn) => {
-    const btnAmount = Number(btn.dataset.amount);
-    if (btnAmount === selectedAmount) {
-      btn.className =
-        "preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-navy-900 bg-navy-900 text-white active:scale-95 transition";
-    } else {
-      btn.className =
-        "preset-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold border border-silver-300 bg-white text-navy-800 hover:bg-silver-100 active:scale-95 transition";
-    }
+    btn.setAttribute("aria-pressed", String(Number(btn.dataset.amount) === selectedAmount));
   });
 }
 
