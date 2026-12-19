@@ -12,9 +12,11 @@ A mobile-first, single-page web application for silver accumulation and WhatsApp
    Edit `config.js` with your published Google Sheet CSV URL and WhatsApp number.
 
 2. **Google Sheet format (Row 1 headers, Row 2 values):**
-   | `silver_rate` | `whatsapp_number` | `announcement` |
-   | --- | --- | --- |
-   | `98` | `919876543210` | `Today's Special Rate` |
+   | `silver_rate` | `gold_rate` | `whatsapp_number` | `announcement` |
+   | --- | --- | --- | --- |
+   | `98` | `7500` | `919876543210` | `Today's Special Rate` |
+
+   Both rates are per gram in INR. Column order doesn't matter; the app finds columns by header name.
 
    Publish via **File → Share → Publish to web → Comma-separated values (.csv)**.
 

@@ -8,8 +8,8 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;"
   />
-  <title>KalpDeep | शुद्ध चांदी बचत</title>
-  <meta name="description" content="Check today's silver rate and book pure silver easily via WhatsApp. Monthly savings plan or one-time purchase." />
+  <title>KalpDeep | शुद्ध सोना-चांदी बचत</title>
+  <meta name="description" content="Check today's gold and silver rates and book pure gold or silver easily via WhatsApp. Monthly savings plan or one-time purchase." />
   <meta name="theme-color" content="#2f3b8f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,35 +28,51 @@
     <header>
       <div class="masthead">
         <h1 class="brand">Kalp<span>Deep</span></h1>
-        <p class="purity">998 शुद्ध चांदी<br />Pure silver</p>
+        <p class="purity">शुद्ध सोना · चांदी<br />Pure gold &amp; silver</p>
       </div>
-      <p class="tagline">आसान और सुरक्षित चांदी की बचत</p>
+      <p class="tagline">आसान और सुरक्षित सोना-चांदी की बचत</p>
     </header>
 
-    <section class="rate" aria-label="Today's silver rate">
+    <section class="rates" aria-label="Today's rates">
       <p class="eyebrow">
         <span>आज का भाव · Today's rate</span>
         <span id="rate-loading-pulse" class="updating hidden">updating…</span>
       </p>
-      <p class="rate-main">₹<span id="rate-per-gram">95</span><span class="unit">/ gram</span></p>
-      <p class="rate-sub">10 ग्राम — <strong>₹<span id="rate-per-10g">950</span></strong></p>
+
+      <div class="rate rate--silver">
+        <div>
+          <p class="metal">चांदी · Silver <span>998</span></p>
+          <p class="rate-main">₹<span id="rate-silver">95</span><span class="unit">/ g</span></p>
+        </div>
+        <p class="rate-sub">10 ग्राम<strong>₹<span id="rate-silver-10g">950</span></strong></p>
+      </div>
+
+      <div class="rate rate--gold">
+        <div>
+          <p class="metal">सोना · Gold</p>
+          <p class="rate-main">₹<span id="rate-gold">7,500</span><span class="unit">/ g</span></p>
+        </div>
+        <p class="rate-sub">10 ग्राम<strong>₹<span id="rate-gold-10g">75,000</span></strong></p>
+      </div>
     </section>
 
-    <section class="calc" aria-label="Silver calculator">
+    <section class="calc" id="calc" data-metal="silver" aria-label="Gold and silver calculator">
 
-      <div class="field">
-        <span class="label" id="plan-label">Plan <span class="hi">प्लान चुनें</span></span>
-        <div class="plans" role="radiogroup" aria-labelledby="plan-label">
-          <button type="button" id="btn-plan-monthly" class="plan-btn" role="radio" aria-checked="true">
-            Monthly
-            <small>मासिक बचत</small>
-          </button>
-          <button type="button" id="btn-plan-onetime" class="plan-btn" role="radio" aria-checked="false">
-            One-time
-            <small>एकमुश्त खरीद</small>
-          </button>
+      <fieldset class="field">
+        <legend class="label">Metal <span class="hi">धातु</span></legend>
+        <div class="segmented">
+          <label><input type="radio" name="metal" value="silver" checked /><span>Silver<small>चांदी</small></span></label>
+          <label><input type="radio" name="metal" value="gold" /><span>Gold<small>सोना</small></span></label>
         </div>
-      </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="label">Plan <span class="hi">प्लान चुनें</span></legend>
+        <div class="segmented">
+          <label><input type="radio" name="plan" value="Monthly" checked /><span>Monthly<small>मासिक बचत</small></span></label>
+          <label><input type="radio" name="plan" value="One-Time" /><span>One-time<small>एकमुश्त खरीद</small></span></label>
+        </div>
+      </fieldset>
 
       <div class="field">
         <label for="amount-input" class="label">Amount <span class="hi">राशि</span></label>
@@ -76,18 +92,18 @@
         <div class="presets">
           <button type="button" data-amount="500" class="preset-btn" aria-pressed="false">₹500</button>
           <button type="button" data-amount="1000" class="preset-btn" aria-pressed="false">₹1,000</button>
-          <button type="button" data-amount="2000" class="preset-btn" aria-pressed="true">₹2,000</button>
+          <button type="button" data-amount="2000" class="preset-btn" aria-pressed="false">₹2,000</button>
           <button type="button" data-amount="5000" class="preset-btn" aria-pressed="false">₹5,000</button>
           <button type="button" data-amount="10000" class="preset-btn" aria-pressed="false">₹10,000</button>
         </div>
       </div>
 
-      <div class="field result" aria-live="polite">
+      <div class="field result">
         <div>
-          <p class="label">You get <span class="hi">आपको मिलेगी</span></p>
+          <p class="label">You get <span class="hi">कुल वज़न</span></p>
           <p class="result-note">at ₹<span id="calc-rate-note">95</span>/g</p>
         </div>
-        <p class="result-value"><span id="calculated-weight">21.053</span><small>g</small></p>
+        <p class="result-value" aria-live="polite"><span id="calculated-weight">21.053</span><small>g</small></p>
       </div>
 
       <div class="field">

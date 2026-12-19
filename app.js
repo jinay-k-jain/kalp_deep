@@ -9,36 +9,50 @@ const GOOGLE_SHEET_CSV_URL =
   APP_CFG.GOOGLE_SHEET_CSV_URL || "YOUR_PUBLISHED_GOOGLE_SHEET_CSV_LINK";
 
 // Fallback default values (used if offline or before Google Sheet URL is set)
-const DEFAULT_RATE = Number(APP_CFG.DEFAULT_RATE) || 95;
+const DEFAULT_RATES = {
+  silver: Number(APP_CFG.DEFAULT_RATE) || 95,
+  gold: Number(APP_CFG.DEFAULT_GOLD_RATE) || 7500,
+};
 const DEFAULT_WHATSAPP = String(APP_CFG.DEFAULT_WHATSAPP || "919876543210");
 const DEFAULT_ANNOUNCEMENT = String(APP_CFG.DEFAULT_ANNOUNCEMENT || "");
 
 // Cache settings (15 minutes)
-const CACHE_KEY = "silver_app_live_data_v1";
+const CACHE_KEY = "silver_app_live_data_v2"; // v2: silver + gold rates
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 // Application state
+// Metals in the order they appear in the sheet / page. Key = radio value + element id part.
+const METALS = ["silver", "gold"];
+
+// Application state (metal and plan are read from the checked radios on load)
 const state = {
-  rate: DEFAULT_RATE,
+  rates: { ...DEFAULT_RATES },
   whatsapp: DEFAULT_WHATSAPP,
   announcement: DEFAULT_ANNOUNCEMENT,
+  metal: "silver", // "silver" | "gold"
   plan: "Monthly", // "Monthly" | "One-Time"
-  amount: 2000,
+  amount: 0,
 };
 
 // DOM Elements
 const elAnnouncementBanner = document.getElementById("announcement-banner");
 const elAnnouncementText = document.getElementById("announcement-text");
-const elRatePerGram = document.getElementById("rate-per-gram");
-const elRatePer10g = document.getElementById("rate-per-10g");
+const elRates = Object.fromEntries(
+  METALS.map((m) => [
+    m,
+    {
+      perGram: document.getElementById(`rate-${m}`),
+      per10g: document.getElementById(`rate-${m}-10g`),
+    },
+  ])
+);
+const elCalc = document.getElementById("calc");
 const elRateLoadingPulse = document.getElementById("rate-loading-pulse");
 const elCalcRateNote = document.getElementById("calc-rate-note");
 const elAmountInput = document.getElementById("amount-input");
 const elCalculatedWeight = document.getElementById("calculated-weight");
 const elCustomerName = document.getElementById("customer-name");
 const elCustomerPhone = document.getElementById("customer-phone");
-const elBtnMonthly = document.getElementById("btn-plan-monthly");
-const elBtnOneTime = document.getElementById("btn-plan-onetime");
 const elPresetBtns = document.querySelectorAll(".preset-btn");
 const elWhatsappCta = document.getElementById("whatsapp-cta");
 
@@ -103,16 +117,21 @@ function parseSheetCsv(csvText) {
   const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
   const values = parseCsvLine(lines[1]);
 
-  const idxRate = headers.indexOf("silver_rate");
   const idxWhatsapp = headers.indexOf("whatsapp_number");
   const idxAnnouncement = headers.indexOf("announcement");
 
-  const rawRate = idxRate !== -1 ? parseFloat(values[idxRate].replace(/[^0-9.]/g, "")) : NaN;
+  // `<metal>_rate` column (silver_rate, gold_rate); falls back to the default if missing/invalid.
+  const readRate = (metal) => {
+    const idx = headers.indexOf(`${metal}_rate`);
+    const raw = idx !== -1 ? parseFloat(String(values[idx] || "").replace(/[^0-9.]/g, "")) : NaN;
+    return Number.isFinite(raw) && raw > 0 && raw <= 1000000 ? raw : DEFAULT_RATES[metal];
+  };
+
   const normalizedWhatsapp = idxWhatsapp !== -1 ? normalizeWhatsapp(values[idxWhatsapp]) : "";
   const rawAnnouncement = idxAnnouncement !== -1 ? sanitizeText(values[idxAnnouncement], 240) : "";
 
   return {
-    rate: Number.isFinite(rawRate) && rawRate > 0 && rawRate <= 1000000 ? rawRate : DEFAULT_RATE,
+    rates: Object.fromEntries(METALS.map((m) => [m, readRate(m)])),
     whatsapp: normalizedWhatsapp || normalizeWhatsapp(DEFAULT_WHATSAPP) || DEFAULT_WHATSAPP,
     announcement: rawAnnouncement,
   };
@@ -149,14 +168,15 @@ function writeCache(data) {
 }
 
 function applyLiveData(data) {
-  state.rate = data.rate;
+  state.rates = { ...data.rates };
   state.whatsapp = data.whatsapp;
   state.announcement = data.announcement;
 
   // Update rate display
-  elRatePerGram.textContent = formatNumber(state.rate);
-  elRatePer10g.textContent = formatNumber(state.rate * 10);
-  elCalcRateNote.textContent = formatNumber(state.rate);
+  METALS.forEach((m) => {
+    elRates[m].perGram.textContent = formatNumber(state.rates[m]);
+    elRates[m].per10g.textContent = formatNumber(state.rates[m] * 10);
+  });
 
   // Update optional announcement banner
   if (state.announcement && state.announcement.trim().length > 0) {
@@ -184,7 +204,7 @@ async function syncGoogleSheet() {
   } else {
     // Render defaults immediately, show subtle pulse only on brand-new visit
     applyLiveData({
-      rate: DEFAULT_RATE,
+      rates: DEFAULT_RATES,
       whatsapp: DEFAULT_WHATSAPP,
       announcement: DEFAULT_ANNOUNCEMENT,
     });
@@ -211,7 +231,7 @@ async function syncGoogleSheet() {
       writeCache(freshData);
       const changed =
         !cached ||
-        cached.rate !== freshData.rate ||
+        METALS.some((m) => cached.rates[m] !== freshData.rates[m]) ||
         cached.whatsapp !== freshData.whatsapp ||
         cached.announcement !== freshData.announcement;
 
@@ -236,23 +256,40 @@ function formatNumber(num) {
   });
 }
 
+function currentRate() {
+  return state.rates[state.metal];
+}
+
 function updateCalculator() {
+  const rate = currentRate();
+  elCalcRateNote.textContent = formatNumber(rate);
+
   const amount = parseFloat(elAmountInput.value);
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000 || state.rate <= 0) {
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000 || rate <= 0) {
     state.amount = 0;
     elCalculatedWeight.textContent = "0.000";
     return;
   }
 
   state.amount = amount;
-  const weight = amount / state.rate;
-  elCalculatedWeight.textContent = weight.toFixed(3);
+  elCalculatedWeight.textContent = (amount / rate).toFixed(3);
 }
 
-function setPlan(plan) {
-  state.plan = plan;
-  elBtnMonthly.setAttribute("aria-checked", String(plan === "Monthly"));
-  elBtnOneTime.setAttribute("aria-checked", String(plan === "One-Time"));
+/**
+ * Native radio group: calls onChange with the initially checked value, then on every change.
+ * The HTML `checked` attribute is the single source of the default.
+ */
+function bindRadioGroup(name, onChange) {
+  const radios = document.querySelectorAll(`input[name="${name}"]`);
+  radios.forEach((r) => r.addEventListener("change", () => onChange(r.value)));
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  if (checked) onChange(checked.value);
+}
+
+function setMetal(metal) {
+  state.metal = metal;
+  elCalc.dataset.metal = metal;
+  updateCalculator();
 }
 
 function highlightPresetButton(selectedAmount) {
@@ -268,11 +305,12 @@ function openWhatsAppBooking() {
     return;
   }
 
-  const weight = (amount / state.rate).toFixed(3);
+  const rate = currentRate();
+  const weight = (amount / rate).toFixed(3);
   const name = sanitizeText(elCustomerName.value, 100);
   const phone = sanitizeText(elCustomerPhone.value, 15).replace(/[^0-9+\-\s]/g, "");
 
-  let message = `Namaste! I want to book silver. Plan: ${state.plan} | Amount: ₹${formatNumber(amount)} | Rate: ₹${formatNumber(state.rate)}/g | Weight: ${weight}g.`;
+  let message = `Namaste! I want to book ${state.metal}. Plan: ${state.plan} | Amount: ₹${formatNumber(amount)} | Rate: ₹${formatNumber(rate)}/g | Weight: ${weight}g.`;
 
   if (name) {
     message += ` Name: ${name}`;
@@ -287,8 +325,8 @@ function openWhatsAppBooking() {
 }
 
 // Event Listeners
-elBtnMonthly.addEventListener("click", () => setPlan("Monthly"));
-elBtnOneTime.addEventListener("click", () => setPlan("One-Time"));
+bindRadioGroup("metal", setMetal);
+bindRadioGroup("plan", (plan) => (state.plan = plan));
 
 elAmountInput.addEventListener("input", () => {
   const val = Number(elAmountInput.value);
@@ -308,4 +346,5 @@ elPresetBtns.forEach((btn) => {
 elWhatsappCta.addEventListener("click", openWhatsAppBooking);
 
 // Initialize on page load
+highlightPresetButton(Number(elAmountInput.value));
 syncGoogleSheet();

@@ -140,11 +140,8 @@ button {
 
 /* ---------- Rate ---------- */
 
-.rate {
+.rates {
   margin-top: 24px;
-  padding: 20px 22px 22px;
-  background: var(--indigo-tint);
-  border-radius: 12px;
 }
 
 .eyebrow {
@@ -152,7 +149,7 @@ button {
   justify-content: space-between;
   align-items: baseline;
   font-size: 13px;
-  color: var(--indigo-soft);
+  color: var(--muted);
 }
 
 .updating {
@@ -160,20 +157,52 @@ button {
   font-style: italic;
 }
 
+.rate {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 16px 20px 18px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--tone);
+}
+
+.rate--silver {
+  --tone: var(--indigo);
+  --tint: var(--indigo-tint);
+}
+
+.rate--gold {
+  --tone: var(--marigold-deep);
+  --tint: var(--marigold-tint);
+}
+
+.metal {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.metal span {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 .rate-main {
-  margin-top: 6px;
+  margin-top: 4px;
   font-family: var(--serif);
   font-weight: 500;
-  font-size: 56px;
+  font-size: 40px;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--indigo);
+  white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .rate-main .unit {
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
@@ -181,13 +210,17 @@ button {
 }
 
 .rate-sub {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--ink-soft);
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
 }
 
 .rate-sub strong {
+  display: block;
+  font-size: 15px;
   font-weight: 600;
+  color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 
@@ -195,11 +228,33 @@ button {
 
 .calc {
   margin-top: 8px;
+  --accent: var(--indigo);
+  --accent-tint: var(--indigo-tint);
+  --accent-on-soft: #c8cdf0;
+}
+
+.calc[data-metal="gold"] {
+  --accent: var(--marigold-deep);
+  --accent-tint: var(--marigold-tint);
+  --accent-on-soft: #f3dcae;
 }
 
 .field {
+  margin: 0;
   padding: 22px 0;
+  border: 0;
   border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+
+legend.label {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+legend.label + * {
+  clear: both;
 }
 
 .label {
@@ -216,44 +271,61 @@ button {
   margin-left: 4px;
 }
 
-/* Plan toggle */
+/* Segmented radio group (metal, plan) */
 
-.plans {
+.segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--accent);
   border-radius: 6px;
   overflow: hidden;
 }
 
-.plan-btn {
+.segmented label {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented label + label {
+  border-left: 1px solid var(--accent);
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented span {
+  display: block;
   padding: 12px 8px;
-  background: transparent;
-  border: 0;
+  text-align: center;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.3;
   transition: background-color 0.15s, color 0.15s;
 }
 
-.plan-btn + .plan-btn {
-  border-left: 1px solid var(--indigo);
-}
-
-.plan-btn small {
+.segmented small {
   display: block;
   font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
 
-.plan-btn[aria-checked="true"] {
-  background: var(--indigo);
+.segmented input:checked + span {
+  background: var(--accent);
   color: var(--paper);
 }
 
-.plan-btn[aria-checked="true"] small {
-  color: #c8cdf0;
+.segmented input:checked + span small {
+  color: var(--accent-on-soft);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 4px var(--paper);
 }
 
 /* Amount */
@@ -262,7 +334,7 @@ button {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  border-bottom: 2px solid var(--indigo);
+  border-bottom: 2px solid var(--accent);
   padding-bottom: 4px;
 }
 
@@ -290,8 +362,7 @@ button {
 }
 
 .amount:focus-within {
-  border-bottom-color: var(--marigold-deep);
-  box-shadow: 0 2px 0 var(--marigold-deep);
+  box-shadow: 0 2px 0 var(--accent);
 }
 
 /* Remove number spinners */
@@ -325,13 +396,13 @@ input[type="number"] {
 }
 
 .preset-btn:hover {
-  border-color: var(--indigo);
-  color: var(--indigo);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .preset-btn[aria-pressed="true"] {
-  background: var(--indigo);
-  border-color: var(--indigo);
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--paper);
 }
 
@@ -342,7 +413,7 @@ input[type="number"] {
   padding: 18px 20px;
   border: 0;
   border-radius: 12px;
-  background: var(--marigold-tint);
+  background: var(--accent-tint);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -355,7 +426,7 @@ input[type="number"] {
 
 .result-note {
   font-size: 13px;
-  color: var(--marigold-deep);
+  color: var(--accent);
 }
 
 .result-value {
@@ -364,7 +435,7 @@ input[type="number"] {
   font-size: 40px;
   line-height: 1;
   white-space: nowrap;
-  color: var(--marigold-deep);
+  color: var(--accent);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -405,7 +476,7 @@ input[type="number"] {
 
 .text-input:focus {
   outline: none;
-  border-color: var(--indigo);
+  border-color: var(--accent);
 }
 
 /* CTA */
@@ -466,8 +537,5 @@ input[type="number"] {
 @media (min-width: 640px) {
   .page {
     padding-top: 48px;
-  }
-  .rate-main {
-    font-size: 64px;
   }
 }
